@@ -1,5 +1,20 @@
 const opere = [
   {
+    "id": 37,
+    "titolo": "Tramonto sugli scogli",
+    "alt": "Due uccelli sugli scogli davanti a un’onda. Il cielo rosa e oro si riflette nel mare.",
+    "categoria": "Acque",
+    "file": "tramonto-sugli-scogli.webp",
+    "w": 1418,
+    "h": 1985,
+    "bordi": [
+      98,
+      93,
+      1324,
+      1919
+    ]
+  },
+  {
     "id": 33,
     "titolo": "La baia azzurra",
     "alt": "Un pino si sporge dalla scogliera sopra una baia blu, con una barca a vela al centro e uccelli in volo.",
@@ -12,6 +27,21 @@ const opere = [
       111,
       1503,
       990
+    ]
+  },
+  {
+    "id": 38,
+    "titolo": "La piazza di un tempo",
+    "alt": "Un carretto e piccole figure animano una piazza con una colonna, una scalinata e un palazzo color mattone.",
+    "categoria": "Borghi e città",
+    "file": "la-piazza-di-un-tempo.webp",
+    "w": 1192,
+    "h": 1600,
+    "bordi": [
+      27,
+      30,
+      1149,
+      1543
     ]
   },
   {
