@@ -11,10 +11,10 @@
   <link rel="preload" href="stile-libertine.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="opere-il-lago-tra-i-pini.webp" as="image">
   <link rel="stylesheet" href="stile.css">
-  <link rel="stylesheet" href="musica.css">
+  <link rel="stylesheet" href="musica.css?v=40">
   <script defer src="opere.js?v=38"></script>
   <script defer src="galleria.js"></script>
-  <script defer src="musica.js"></script>
+  <script defer src="musica.js?v=40"></script>
 </head>
 <body id="inizio">
   <svg aria-hidden="true" class="definitions" xmlns="http://www.w3.org/2000/svg">
@@ -34,8 +34,8 @@
     <symbol id="lente" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7 10.5h7M10.5 7v7"/></symbol>
     <symbol id="riduci" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5M7 10.5h7"/></symbol>
     <symbol id="griglia" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></symbol>
-    <symbol id="note" viewBox="0 0 24 24"><path d="M9 17V6L20 3.5V15M9 9l11-2.5"/><ellipse cx="6" cy="17.7" rx="3" ry="2.4"/><ellipse cx="17" cy="15.6" rx="3" ry="2.4"/></symbol>
-    <symbol id="pausa" viewBox="0 0 24 24"><path stroke-width="3.2" d="M8 5v14m8-14v14"/></symbol>
+    <symbol id="suono" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM15.5 8.5a5 5 0 0 1 0 7M18 5.5a9 9 0 0 1 0 13"/></symbol>
+    <symbol id="silenzio" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
   </svg>
   <a class="skip" href="#galleria">Vai alle opere</a>
   <header class="masthead wrap">
@@ -48,10 +48,9 @@
       <a class="contact-link" href="#contatti"><svg class="icon" aria-hidden="true"><use href="#telefono"/></svg>Contatti</a>
     </nav>
   </header>
-  <audio id="musica" src="velature.mp3" preload="none" loop></audio>
-  <button type="button" class="ascolta fluttuante" aria-controls="musica" hidden>
-    <svg class="icon" aria-hidden="true"><use href="#note"/><use href="#pausa"/></svg>
-    <span class="testo-musica">Ascolta</span>
+  <audio id="musica" src="velature.mp3?v=40" preload="none" loop></audio>
+  <button type="button" class="ascolta fluttuante" aria-controls="musica" aria-label="Silenzia la musica" hidden>
+    <svg class="icon" aria-hidden="true"><use href="#suono"/><use href="#silenzio"/></svg>
   </button>
   <main>
     <section class="hero" aria-labelledby="titolo">
@@ -105,9 +104,8 @@
     <div class="viewer">
       <div class="toolbar">
         <span id="indice"></span>
-        <button type="button" class="ascolta" aria-controls="musica" hidden>
-          <svg class="icon" aria-hidden="true"><use href="#note"/><use href="#pausa"/></svg>
-          <span class="testo-musica">Ascolta</span>
+        <button type="button" class="ascolta" aria-controls="musica" aria-label="Silenzia la musica" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#suono"/><use href="#silenzio"/></svg>
         </button>
         <button id="foglio" aria-pressed="false">Mostra il foglio</button>
         <button id="zoom" aria-label="Ingrandisci" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#lente"/></svg></button>

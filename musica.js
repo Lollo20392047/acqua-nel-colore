@@ -1,12 +1,15 @@
-// One audio element keeps the same position while visitors browse the paintings.
+// The MP3 is mastered 10 dB lower, including on devices with hardware-only volume.
 (() => {
   'use strict';
   const music = document.getElementById('musica');
   const controls = document.querySelectorAll('button.ascolta');
-  let state = 'idle';
-  let attempt = 0;
   const volume = 0.62;
-  // Some devices allow volume changes only from their hardware controls.
+  const gestures = ['click', 'touchend', 'keydown'];
+  let attempt = 0;
+  let started = false;
+  let canRetryLoad = true;
+  let resumeOnReturn = false;
+
   function setVolume(value) {
     try { music.volume = value; } catch { return false; }
     return Math.abs(music.volume - value) < .01;
@@ -22,60 +25,73 @@
     }
     tick();
   }
-  const labels = {
-    idle: ['Ascolta', 'Ascolta Velature, sottofondo di archi'],
-    waiting: ['Caricamento…', 'Interrompi il caricamento della musica'],
-    playing: ['Pausa', 'Metti in pausa Velature'],
-    paused: ['Riprendi', 'Riprendi Velature'],
-    error: ['Riprova', 'Audio non disponibile. Riprova ad ascoltare Velature']
-  };
-  function show(next) {
-    state = next;
-    const [label, description] = labels[next];
+  function updateControls() {
+    const off = music.paused || !!music.error;
+    const label = off ? 'Riattiva la musica' : 'Silenzia la musica';
     for (const button of controls) {
-      button.dataset.state = next;
-      button.setAttribute('aria-pressed', String(next === 'playing'));
-      button.setAttribute('aria-label', description);
-      button.title = description;
-      button.querySelector('.testo-musica').textContent = label;
+      button.dataset.state = off ? 'paused' : 'playing';
+      button.setAttribute('aria-label', label);
+      button.title = label;
+      button.hidden = !started;
+    }
+  }
+
+  // A blocked autoplay needs a real gesture. Stop listening after the first
+  // successful start so browsing can never undo a visitor's choice of silence.
+  function stopListening() {
+    for (const type of gestures) document.removeEventListener(type, onGesture, true);
+  }
+  function onGesture(event) {
+    if (event.type === 'keydown' && (event.repeat || event.ctrlKey || event.metaKey ||
+        event.altKey || ['Shift', 'Escape', 'CapsLock'].includes(event.key))) return;
+    start();
+  }
+  async function start() {
+    stopListening();
+    const id = ++attempt;
+    if (music.error) music.load();
+    setVolume(.04);
+    try {
+      await music.play();
+      if (id !== attempt || music.paused) return;
+      started = true;
+      updateControls();
+      fadeIn(id);
+    } catch (error) {
+      if (id !== attempt) return;
+      const blocked = error.name === 'NotAllowedError';
+      if (!started && (blocked || canRetryLoad)) {
+        if (!blocked) canRetryLoad = false;
+        for (const type of gestures) document.addEventListener(type, onGesture, true);
+      }
+      updateControls();
     }
   }
   function pause() {
+    stopListening();
     ++attempt;
     music.pause();
-    show(music.currentTime > 0 ? 'paused' : 'idle');
+    updateControls();
   }
-  async function toggle() {
-    if (state === 'playing' || state === 'waiting') {
-      pause();
-      return;
-    }
-    const id = ++attempt;
-    try {
-      if (music.error) music.load();
-      show('waiting');
-      setVolume(.04);
-      await music.play();
-      if (id === attempt && !music.paused) {
-        show('playing');
-        fadeIn(id);
-      }
-    } catch (error) {
-      if (id === attempt) show(error.name === 'AbortError' ? 'paused' : 'error');
-    }
-  }
-  music.addEventListener('playing', () => { if (!music.paused) show('playing'); });
-  music.addEventListener('pause', () => {
-    if (music.paused && state !== 'error') {
-      setVolume(volume);
-      show(music.currentTime > 0 ? 'paused' : 'idle');
-    }
-  });
-  music.addEventListener('error', () => show('error'));
-  window.addEventListener('pagehide', pause);
-  show('idle');
+
   for (const button of controls) {
-    button.addEventListener('click', toggle);
-    button.hidden = false;
+    button.addEventListener('click', () => {
+      if (music.paused || music.error) start();
+      else pause();
+    });
   }
+  music.addEventListener('pause', () => {
+    if (music.paused) setVolume(volume);
+    updateControls();
+  });
+  music.addEventListener('playing', updateControls);
+  music.addEventListener('error', updateControls);
+  window.addEventListener('pagehide', () => {
+    resumeOnReturn = !started || !music.paused;
+    pause();
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted && resumeOnReturn) start();
+  });
+  start();
 })();
